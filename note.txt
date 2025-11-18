@@ -1,0 +1,152 @@
+Jasně, tady máš výpisky k tomuto kódu v Bevel Engine! 🦀
+
+Tento kód inicializuje základní 3D scénu s podlahou, světlem, kamerou a hratelnou kostkou ("player").
+
+📌 Základní Struktura a Inicializace
+
+    use bevy::prelude::*: Importuje všechna základní makra, typy a funkce z hlavního modulu Bevy.
+
+    fn main(): Hlavní funkce, kde se aplikace spouští.
+
+        App::new(): Vytvoří novou instanci Bevy aplikace.
+
+        .add_plugins(DefaultPlugins): Přidá standardní sadu pluginů Bevy (jako je správa okna, vstup, 3D renderování, transformace atd.).
+
+        .add_systems(Startup, (...)): Definuje systémy, které se spustí jednou při startu aplikace.
+
+            Systémy: spawn_floor, spawn_camera, spawn_light, spawn_player.
+
+        .run(): Spustí herní smyčku aplikace.
+
+💡 Funkce pro Nastavení Scény (Startup Systémy)
+
+📸 fn spawn_camera (mut commands: Commands)
+
+    Vytvoří a přidá 3D kameru do scény.
+
+    Používá Camera3dBundle.
+
+    transform: Nastavuje pozici a směr kamery.
+
+        Pozice: x=−2.0,y=2.5,z=5.0.
+
+        Směr (.looking_at(...)): Kamera se dívá na bod (0.0,0.0,0.0) (počátek souřadnic) s osou Y jako "nahoru".
+
+💡 fn spawn_light (mut commands: Commands)
+
+    Vytvoří a přidá bodové světlo do scény.
+
+    Používá PointLightBundle.
+
+    point_light:
+
+        intensity: 2000.0: Nastavuje sílu světla.
+
+    transform:
+
+        Pozice: Světlo je umístěno nad scénou na (0.0,5.0,0.0).
+
+🌳 fn spawn_floor (...) (Podlaha)
+
+    Vytvoří podlahu jako entitu s 3D geometrií a materiálem.
+
+    Přijímá resources: Commands (pro vytváření entit), Assets<Mesh> (pro ukládání geometrií), a Assets<StandardMaterial> (pro ukládání materiálů).
+
+    PbrBundle (Physically Based Rendering): Balík pro renderování 3D objektů.
+
+    mesh: Vytvoří geometrii roviny (shape::Plane::from_size(15.0)), což je podlaha o velikosti 15.0×15.0 a přidá ji do assetů.
+
+    material: Nastaví barvu podlahy na tmavě zelenou (Color::DARK_GREEN.into()) a přidá ji do assetů.
+
+👤 fn spawn_player (...) (Hráč)
+
+    Vytvoří entitu pro hráče.
+
+    Používá stejné resources jako spawn_floor.
+
+    PbrBundle.
+
+    mesh: Vytvoří geometrii kostky (shape::Cube::new(1.0)) o hraně délky 1.0.
+
+    material: Nastaví barvu kostky na modrou (Color::BLUE.into()).
+
+    transform: Umístí kostku těsně nad podlahu na pozici (0.0,0.5,0.0). (Výška 0.5 je nutná, protože počátek kostky je v jejím středu, má-li výšku 1.0).
+
+📚 Klíčové Bevy Koncepty
+
+    Commands: Struktura pro asynchronní interakci se světem (vytváření, mazání, úpravy entit).
+
+    Entity: Unikátní identifikátor herního objektu (vše, co je ve scéně, je entita).
+
+    Component: Data připojená k entitě (např. Transform, Mesh, Camera).
+
+    Bundle: Seskupení často používaných komponent pro snadné vytváření entit (např. PbrBundle, Camera3dBundle).
+
+    ResMut<Assets<T>>: Zapisovatelný přístup k systémům, které spravují a ukládají herní data jako Mesh (geometrie) nebo StandardMaterial (vzhled).
+
+
+
+
+
+
+
+
+     co že znamenají ty :: ja jako JS clovek v tom mam zmatek
+
+Aha, to je skvělá otázka! Chápu, že jako JS vývojáře vás operátor dvojtečka (::) mate.
+
+V Rustu (kde je Bevy napsán) a dalších jazycích jako C++ nemá :: nic společného s typy nebo deklaracemi proměnných, jako to může být v JS/TS (např. let x: number = 5;).
+
+🔑 Co v Rustu znamená operátor :: (Path Separator)
+
+Operátor :: v Rustu je primárně separátor cesty (Path Separator) a slouží k navigaci v modulové struktuře a přístupu k položkám uvnitř modulů, struktur nebo enumů.
+
+Je to v podstatě jako tečka (.) pro přístup k členům v JS, ale používá se na úrovni struktury kódu, ne na instancích objektů.
+
+1. Navigace v Modulech (Namespacing)
+
+Toto je nejčastější použití, podobné importům a přístupu k balíčkům v JS.
+Rust Kód	JS Analogie	Vysvětlení
+bevy::prelude::*	import * as prelude from 'bevy/prelude';	Importuje vše z modulu prelude, který je uvnitř modulu bevy.
+shape::Plane	import { Plane } from './shape';	Přistupuje ke struktuře (třídě/typu) Plane uvnitř modulu shape.
+
+2. Přístup k Statickým Metodám nebo Konstám
+
+Používá se k volání funkcí, které jsou asociované s daným typem/strukturou, ale nevyžadují instanci (tj. jsou statické).
+Rust Kód	JS Analogie	Vysvětlení
+App::new()	
+
+class App { static new() { ... } }
+
+App.new()
+	Volá statickou metodu new() na struktuře App (což je obvyklý způsob, jak v Rustu vytvořit novou instanci).
+Mesh::from(...)	Mesh.from(...)	Volá statickou funkci from asociovanou s typem Mesh.
+
+3. Přístup k Variántám Enumů
+
+Rust Kód	JS Analogie	Vysvětlení
+Vec3::Y	
+
+export const Y = new Vec3(0, 1, 0);
+
+Vec3.Y
+	Přistupuje ke statické konstantě Y (vektor (0,1,0)) definované v rámci struktury Vec3.
+Color::BLUE	Color.BLUE	Přistupuje ke statické konstantě (nebo variantě) BLUE definované v rámci typu Color.
+
+🧐 Příklad z Kódu
+
+Podívejme se na jednu řádku z vašeho kódu:
+Rust
+
+// Získej mesh Plane ze shape, a tu pak přidej do Assets<Mesh>
+mesh: meshes.add(Mesh::from(shape::Plane::from_size(15.0))),
+
+    shape::Plane: Říká to: "Jdi do modulu shape a použij typ Plane."
+
+    Plane::from_size(15.0): Říká to: "Na typu Plane zavolej statickou (asociovanou) funkci from_size a předej jí argument 15.0."
+
+    Mesh::from(...): Říká to: "Na typu Mesh zavolej statickou (asociovanou) funkci from a předej jí výsledek z předchozího kroku."
+
+Všechny ty :: tedy slouží k přesnému určení, kde se daná funkce, typ nebo konstanta nachází.
+
+Je to v podstatě silnější a explicitnější způsob pro "Namespacing".

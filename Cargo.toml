@@ -1,0 +1,8 @@
+[package]
+name = "tutorial_smity"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bevy = { version = "0.12", features = ["png", "jpeg"] }
+rand = "0.8"
