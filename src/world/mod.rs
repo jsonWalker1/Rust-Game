@@ -84,9 +84,10 @@ impl Plugin for WorldPlugin {
             ui::handle_placement_type_button_clicks,
             ui::update_placement_type_button_styles,
             people::move_people,
-        ));
-        
-        app.add_systems(Update, placement::handle_building_placement);
+        ).chain()); // chain() zajistí pořadí
+
+        // Placement systém musí běžet po UI systémech
+        app.add_systems(Update, placement::handle_building_placement.after(ui::handle_category_button_clicks));
     }
 }
 

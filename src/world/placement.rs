@@ -43,6 +43,7 @@ pub fn handle_building_placement(
     road_query: Query<(&Road, &GridCell), (Without<crate::world::buildings::Building>, Without<crate::world::people::Person>)>,
     drag_state: Res<CameraDragState>,
     rotate_state: Res<CameraRotateState>,
+    interaction_query: Query<&Interaction, With<Node>>,
 ) {
     // Ignoruj kliknutí, pokud se právě rotuje nebo táhne kamera
     if drag_state.is_dragging || rotate_state.is_rotating {
@@ -52,6 +53,22 @@ pub fn handle_building_placement(
     for event in mouse_button_events.read() {
         // Kliknutí levým tlačítkem pro umístění budovy
         if event.button == MouseButton::Left && event.state == ButtonState::Pressed {
+            // Kontrola, zda kliknutí nebylo na UI element
+            // Zkontrolujeme všechny UI elementy a zjistíme, jestli má některý aktivní interakci
+            let mut clicked_on_ui = false;
+            for interaction in interaction_query.iter() {
+                // Interaction::Hovered znamená, že kurzor je nad UI elementem
+                if matches!(*interaction, Interaction::Hovered | Interaction::Pressed) {
+                    clicked_on_ui = true;
+                    break;
+                }
+            }
+            
+            // Pokud bylo kliknutí na UI, ignoruj ho
+            if clicked_on_ui {
+                continue;
+            }
+            
             let window = windows.single();
             let Ok((camera, camera_transform)) = camera_query.get_single() else {
                 continue;
