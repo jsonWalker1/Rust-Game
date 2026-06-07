@@ -96,7 +96,3 @@ RTS_game/
 
 Projekt je ve vývoji. Některé funkce mohou být nedokončené nebo obsahovat varování při kompilaci.
 
-## 📄 Licence
-
-Tento projekt je open source.
-
