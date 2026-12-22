@@ -1,98 +1,50 @@
-# RTS Game - Renaissance City Builder
+# Rust-Game
 
-Real-time strategy hra postavená v Rustu pomocí [Bevy](https://bevyengine.org/) game engine. Stavte město v renesančním stylu, spravujte občany a sledujte, jak se vaše město rozvíjí v průběhu času.
+A 3D city builder with a Renaissance theme, written in Rust with the [Bevy](https://bevyengine.org/) engine.
 
-## 🎮 Funkce
+**Stack:** Rust (2024 edition), Bevy 0.12 · **Status:** in development
 
-### Kamera
-- **Pohyb**: WASD nebo šipky pro pohyb kamery
-- **Rotace**: Rotace kamery pomocí myši
-- **Zoom**: Přiblížení/oddálení kolečkem myši
-- **Drag**: Tažení kamery pomocí myši
+## What it is
 
-### Budovy
-- **Tři kategorie budov**:
-  - 🏠 **Občanské domy** (`citizen_house`) - obydlí pro obyčejné občany
-  - 🏰 **Zámky** (`castle`) - sídla pro šlechtu a dvořany
-  - ⛪ **Kostely** (`church`) - náboženské stavby s kněžími
+You place houses, castles and churches on a grid. Each building brings its own citizens, who have names and walk around the city.
 
-### Občané
-- Každá budova automaticky spawnuje občany
-- Občané mají jména, pohlaví a jsou přiřazeni ke konkrétním budovám
-- Občané se pohybují po světě
+## Why I built it
 
-### Systém času
-- Herní čas s ročními obdobími
-- Dynamické osvětlení a barva oblohy podle denní doby
-- Sluneční světlo se mění v průběhu dne
+To learn Rust on something bigger than small exercises, and to have fun with it.
 
-### UI
-- Grafické rozhraní pro výběr kategorií budov
-- Výběr konkrétních modelů budov
-- Zobrazení aktuálního času
-- Preview budov před umístěním
+## How it works
 
-## 🚀 Instalace a spuštění
+| Part | What it does |
+|---|---|
+| `src/camera` | Movement, rotation, zoom, drag, map limits |
+| `src/world` | Grid, buildings, preview, roads, citizens, lighting, UI |
+| `src/world/time` | Game clock and seasons |
 
-### Požadavky
-- [Rust](https://www.rust-lang.org/) (doporučeno nejnovější verze)
-- Cargo (součást Rust toolchainu)
+Light and sky colour follow the time of day.
 
-### Spuštění
+## Run it
 
 ```bash
-# Klonování repozitáře
-git clone https://github.com/jsonWalker1/Rust-Game.git
-cd Rust-Game
-
-# Spuštění hry (debug verze)
-cargo run
-
-# Nebo release verze (rychlejší)
 cargo run --release
 ```
 
-## 📁 Struktura projektu
+The first build takes a while. 3D models are not in the repository because of their size, so a fresh clone has no models in `assets/`.
 
-```
-RTS_game/
-├── src/
-│   ├── main.rs              # Hlavní vstupní bod
-│   ├── player.rs            # Hráčské systémy
-│   ├── camera/              # Systém kamery
-│   │   ├── movement.rs      # Pohyb kamery
-│   │   ├── rotation.rs      # Rotace kamery
-│   │   ├── zoom.rs          # Zoom kamery
-│   │   └── ...
-│   └── world/               # Herní svět
-│       ├── buildings.rs     # Správa budov
-│       ├── people.rs        # Správa občanů
-│       ├── terrain.rs       # Terén
-│       ├── lighting.rs      # Osvětlení
-│       ├── time/            # Časový systém
-│       └── ui/              # Uživatelské rozhraní
-├── assets/                  # Herní assety
-│   ├── citizen_house/       # Modely občanských domů
-│   ├── castle/              # Modely zámků
-│   └── church/              # Modely kostelů
-└── Cargo.toml               # Rust konfigurace
-```
+| Control | Action |
+|---|---|
+| WASD or arrows | Move the camera |
+| Mouse drag | Drag the camera |
+| Mouse wheel | Zoom |
+| R | Rotate a building before placing it |
+| Click | Place a building |
 
-## 🎯 Ovládání
+## Status and limits
 
-- **WASD / Šipky**: Pohyb kamery
-- **Myš (drag)**: Tažení kamery
-- **Kolečko myši**: Zoom
-- **R**: Rotace modelu budovy před umístěním
-- **Kliknutí**: Umístění budovy na grid
+- The code compiles. Some features are unfinished.
+- There are no automated tests and no saved games.
 
-## 🛠️ Technologie
+## What I learned
 
-- **Rust**: Programovací jazyk
-- **Bevy 0.12**: Game engine
-- **GLB modely**: 3D modely budov a postav
-
-## 📝 Poznámky
-
-Projekt je ve vývoji. Některé funkce mohou být nedokončené nebo obsahovat varování při kompilaci.
-
+- Splitting a larger Rust project into modules
+- Bevy's way of working with entities, components and systems
+- Keeping camera, time and world logic apart
