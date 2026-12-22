@@ -9,18 +9,18 @@ use super::model_config::ModelConfigManager;
 use super::ui::SelectedPlacementType;
 use super::ui::PlacementType;
 
-// Komponenta pro označení preview entity
+// Marks the preview entity
 #[derive(Component)]
 pub struct BuildingPreview;
 
-// Komponenta pro označení zvýrazněných grid buněk
+// Marks the highlighted grid cells
 #[derive(Component)]
 pub struct GridHighlight {
     pub grid_x: i32,
     pub grid_z: i32,
 }
 
-// Systém pro aktualizaci preview modelu a označení grid buněk
+// Updates the preview and marks the grid cells
 pub fn update_building_preview(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -36,9 +36,9 @@ pub fn update_building_preview(
     preview_query: Query<Entity, With<BuildingPreview>>,
     highlight_query: Query<Entity, With<GridHighlight>>,
 ) {
-    // Zobrazujeme preview pouze pro budovy
+    // The preview is for buildings only
     if selected_placement_type.placement_type != PlacementType::Building {
-        // Odstraníme preview, pokud není vybrán typ Building
+        // Remove the preview if the selected type is not Building
         for entity in preview_query.iter() {
             commands.entity(entity).despawn_recursive();
         }
@@ -48,7 +48,7 @@ pub fn update_building_preview(
         return;
     }
     
-    // Pokud není vybrán model, nezobrazujeme preview
+    // No preview without a selected model
     let Some(ref model_path) = selected_type.model_path else {
         for entity in preview_query.iter() {
             commands.entity(entity).despawn_recursive();
@@ -59,7 +59,7 @@ pub fn update_building_preview(
         return;
     };
     
-    // Získání pozice kurzoru
+    // Cursor position
     let window = windows.single();
     let Ok((camera, camera_transform)) = camera_query.get_single() else {
         return;
@@ -69,7 +69,7 @@ pub fn update_building_preview(
         return;
     };
     
-    // Raycast z kamery přes kurzor na rovinu y=0
+    // Raycast from the camera through the cursor to the plane y=0
     let Some(ray) = camera.viewport_to_world(camera_transform, cursor_pos) else {
         return;
     };
@@ -77,24 +77,24 @@ pub fn update_building_preview(
     let camera_pos = camera_transform.translation();
     let ray_dir = (ray.origin - camera_pos).normalize();
     
-    // Pokud kamera kouká dolů (ray_dir.y < 0), vypočítáme průsečík s rovinou y=0
+    // If the camera looks down (ray_dir.y < 0), find where the ray hits y=0
     if ray_dir.y < -0.01 {
         let t = -camera_pos.y / ray_dir.y;
         let hit_point = camera_pos + ray_dir * t;
         
-        // Kontrola, zda je hit point v rámci mapy
+        // Is the hit point on the map?
         let half_size = MAP_SIZE / 2.0;
         if hit_point.x.abs() <= half_size && hit_point.z.abs() <= half_size {
-            // Převod na grid souřadnice
+            // Turn it into grid coordinates
             let (grid_x, grid_z) = GridData::world_to_grid(hit_point);
             
-            // Získání konfigurace modelu
+            // Settings of the model
             let config = model_config.get_config(model_path);
             let grid_size = config.get_grid_size() as i32;
             let y_offset = config.y_offset;
             let scale_vector = config.get_scale_vector();
             
-            // Kontrola, zda je celá oblast volná
+            // Is the whole area free?
             let mut area_free = true;
             for dz in 0..grid_size {
                 for dx in 0..grid_size {
@@ -111,19 +111,19 @@ pub fn update_building_preview(
                 }
             }
             
-            // Barva pro zvýraznění grid buněk (zelená = volné, červená = obsazené)
+            // Highlight colour (green = free, red = occupied)
             let highlight_color = if area_free {
-                Color::rgba(0.0, 1.0, 0.0, 0.3) // Zelená, poloprůhledná
+                Color::rgba(0.0, 1.0, 0.0, 0.3) // Green, semi-transparent
             } else {
-                Color::rgba(1.0, 0.0, 0.0, 0.3) // Červená, poloprůhledná
+                Color::rgba(1.0, 0.0, 0.0, 0.3) // Red, semi-transparent
             };
             
-            // Odstranění starých zvýraznění
+            // Remove the old highlight
             for entity in highlight_query.iter() {
                 commands.entity(entity).despawn_recursive();
             }
             
-            // Vytvoření zvýraznění grid buněk
+            // Highlight the grid cells
             for dz in 0..grid_size {
                 for dx in 0..grid_size {
                     let cell_x = grid_x + dx;
@@ -154,35 +154,35 @@ pub fn update_building_preview(
                 }
             }
             
-            // Výpočet pozice pro preview modelu
+            // Position of the preview
             let preview_pos = if grid_size > 1 {
-                // Pro větší modely: grid_x a grid_z jsou levý horní roh oblasti
-                // Střed oblasti je na pozici: grid_x + (grid_size - 1) / 2
+                // For larger models grid_x and grid_z are the top left corner of the area
+                // The middle is at grid_x + (grid_size - 1) / 2
                 let center_grid_x = grid_x as f32 + (grid_size - 1) as f32 / 2.0;
                 let center_grid_z = grid_z as f32 + (grid_size - 1) as f32 / 2.0;
                 
-                // Převod středu oblasti na světové souřadnice (střed buňky)
+                // Middle of the area in world coordinates (middle of a cell)
                 let offset = MAP_SIZE / 2.0;
                 let world_x = (center_grid_x * GRID_CELL_SIZE) - offset + (GRID_CELL_SIZE / 2.0);
                 let world_z = (center_grid_z * GRID_CELL_SIZE) - offset + (GRID_CELL_SIZE / 2.0);
                 
                 Vec3::new(world_x, y_offset, world_z)
             } else {
-                // Pro 1x1 modely: střed buňky
+                // 1x1 models: the middle of the cell
                 let world_pos = GridData::grid_to_world(grid_x, grid_z);
                 Vec3::new(world_pos.x, y_offset, world_pos.z)
             };
             
-            // Odstranění starého preview
+            // Remove the old preview
             for entity in preview_query.iter() {
                 commands.entity(entity).despawn_recursive();
             }
             
-            // Vytvoření nového preview
+            // Create the new preview
             if let Some(gltf_handle) = asset_loader.get_gltf_handle(model_path) {
                 if let Some(gltf) = gltf_assets.get(gltf_handle) {
                     if let Some(scene_handle) = gltf.scenes.first() {
-                        // Použijeme skutečný model s poloprůhledností
+                        // Use the real model
                         commands.spawn((
                             SceneBundle {
                                 scene: scene_handle.clone(),
@@ -201,7 +201,7 @@ pub fn update_building_preview(
                 }
             }
             
-            // Pokud model není načten, použijeme placeholder
+            // Use a placeholder if the model is not loaded
             let placeholder_mesh = meshes.add(Mesh::from(shape::Box::new(
                 GRID_CELL_SIZE * grid_size as f32 * 0.8,
                 2.0,
@@ -209,9 +209,9 @@ pub fn update_building_preview(
             )));
             let placeholder_material = materials.add(StandardMaterial {
                 base_color: if area_free {
-                    Color::rgba(0.6, 0.4, 0.2, 0.5) // Hnědá, poloprůhledná
+                    Color::rgba(0.6, 0.4, 0.2, 0.5) // Brown, semi-transparent
                 } else {
-                    Color::rgba(1.0, 0.0, 0.0, 0.5) // Červená, poloprůhledná
+                    Color::rgba(1.0, 0.0, 0.0, 0.5) // Red, semi-transparent
                 },
                 alpha_mode: AlphaMode::Blend,
                 ..default()

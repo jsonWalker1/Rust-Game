@@ -7,32 +7,32 @@ use super::buildings::Building;
 use super::roads::Road;
 use super::assets::BuildingAssetLoader;
 
-// Enum pro pohlaví
+// Gender
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Component)]
 pub enum Gender {
     Male,
     Female,
 }
 
-// Komponenta pro označení osoby
+// Marks a person
 #[derive(Component)]
 pub struct Person {
     pub id: u32,
     pub first_name: String,
     pub last_name: String,
-    pub building_id: u32,  // ID budovy, kde bydlí
+    pub building_id: u32,  // ID of the building where the person lives
     pub gender: Gender,
 }
 
-// Komponenta pro pohyb osoby
+// Movement of a person
 #[derive(Component)]
 pub struct PersonMovement {
-    pub target_pos: Vec3,  // Cílová pozice
-    pub speed: f32,        // Rychlost pohybu
-    pub change_target_timer: f32,  // Timer pro změnu cíle
+    pub target_pos: Vec3,  // Where the person is going
+    pub speed: f32,        // Walking speed
+    pub change_target_timer: f32,  // Time until the next target
 }
 
-// Komponenta pro osoby, které čekají na načtení modelu
+// A person that waits for the model to load
 #[derive(Component)]
 pub struct PendingPerson {
     pub person_id: u32,
@@ -51,13 +51,13 @@ impl Default for PersonMovement {
     fn default() -> Self {
         Self {
             target_pos: Vec3::ZERO,
-            speed: 1.5,  // Rychlost pohybu
+            speed: 1.5,  // Walking speed
             change_target_timer: 0.0,
         }
     }
 }
 
-// Resource pro správu ID lidí
+// Hands out person IDs
 #[derive(Resource)]
 pub struct PersonIdManager {
     next_id: u32,
@@ -77,19 +77,19 @@ impl PersonIdManager {
     }
 }
 
-// Seznam mužských křestních jmen
+// Male first names
 const MALE_FIRST_NAMES: &[&str] = &[
     "Jan", "Petr", "Tomáš", "Martin", "Lukáš", "Jakub", "Filip", "David",
     "Pavel", "Michal", "Ondřej", "Matěj", "Vojtěch", "Adam", "Daniel",
 ];
 
-// Seznam ženských křestních jmen
+// Female first names
 const FEMALE_FIRST_NAMES: &[&str] = &[
     "Anna", "Marie", "Eva", "Jana", "Hana", "Lenka", "Kateřina", "Lucie",
     "Markéta", "Tereza", "Veronika", "Barbora", "Kristýna", "Nikola", "Karolína",
 ];
 
-// Seznam příjmení
+// Surnames
 const LAST_NAMES: &[&str] = &[
     "Novák", "Svoboda", "Novotný", "Dvořák", "Černý", "Procházka", "Veselý",
     "Horák", "Němec", "Pospíšil", "Hájek", "Jelínek", "Král", "Růžička",
@@ -97,7 +97,7 @@ const LAST_NAMES: &[&str] = &[
     "Čermák", "Urban", "Vaněk", "Krejčí", "Kovář", "Šimek", "Pokorný",
 ];
 
-// Generování náhodného jména podle pohlaví
+// Random name by gender
 pub fn generate_random_name(gender: Gender) -> (String, String) {
     let mut rng = rand::thread_rng();
     let first_name = match gender {
@@ -108,7 +108,7 @@ pub fn generate_random_name(gender: Gender) -> (String, String) {
     (first_name, last_name)
 }
 
-// Pomocná funkce pro nalezení nejbližší cesty k budově pomocí grid souřadnic
+// Finds the road closest to a building, using grid coordinates
 fn find_nearest_road_grid(
     building_grid_x: i32,
     building_grid_z: i32,
@@ -118,17 +118,17 @@ fn find_nearest_road_grid(
 ) -> Option<Vec3> {
     let person_height = 0.6;
     
-    // Prohledáme okolí budovy (vzestupně podle vzdálenosti)
+    // Search around the building, closest cells first
     for radius in 1..=max_search_radius {
         for dx in -radius..=radius {
             for dz in -radius..=radius {
-                // Zkontroluj pouze buňky na okraji aktuálního poloměru
+                // Only check cells on the edge of the current radius
                 if dx.abs() == radius || dz.abs() == radius {
                     let check_x = building_grid_x + dx;
                     let check_z = building_grid_z + dz;
                     
                     if GridData::is_valid(check_x, check_z) {
-                        // Zkontroluj, zda je v této buňce cesta (pomocí Query)
+                        // Is there a road on this cell?
                         for (_, grid_cell) in road_query.iter() {
                             if grid_cell.x == check_x && grid_cell.z == check_z {
                                 let road_pos = GridData::grid_to_world(check_x, check_z);
@@ -143,7 +143,7 @@ fn find_nearest_road_grid(
     None
 }
 
-// Vytvoření placeholder osoby (malý blok)
+// Creates a person
 pub fn spawn_person_placeholder(
     commands: &mut Commands,
     meshes: &mut ResMut<Assets<Mesh>>,
@@ -159,15 +159,15 @@ pub fn spawn_person_placeholder(
     last_name: String,
     building_id: u32,
     building_pos: Vec3,
-    building_category: Option<String>,  // Název složky (kategorie)
+    building_category: Option<String>,  // Folder name (category)
     gender: Gender,
-    offset: f32,  // Offset pro umístění vedle sebe
+    offset: f32,  // Offset, so people stand next to each other
 ) {
-    // Malý blok pro placeholder osoby (menší než budova)
+    // Small block as a placeholder (smaller than a building)
     let person_size = 0.3;
     let person_height = 0.6;
     
-    // Zkus najít nejbližší cestu
+    // Try to find the closest road
     let base_pos = if let Some(road_pos) = find_nearest_road_grid(
         building_grid_x,
         building_grid_z,
@@ -175,10 +175,10 @@ pub fn spawn_person_placeholder(
         road_query,
         5,
     ) {
-        // Spawn na nejbližší cestě
+        // Start on the closest road
         road_pos
     } else {
-        // Pokud není cesta, použij výchozí pozici vedle budovy
+        // Without a road, start next to the building
         Vec3::new(
             building_pos.x + BUILDING_WIDTH / 2.0 + person_size + 0.2,
             person_height / 2.0,
@@ -186,14 +186,14 @@ pub fn spawn_person_placeholder(
         )
     };
     
-    // Přidáme offset, aby se lidé spawnovali vedle sebe
+    // Add the offset, so people do not start on top of each other
     let person_pos = Vec3::new(
         base_pos.x + offset,
         base_pos.y,
         base_pos.z,
     );
     
-    // Náhodná cílová pozice pro pohyb (v rámci mapy)
+    // Random target on the map
     let mut rng = rand::thread_rng();
     let half_size = MAP_SIZE / 2.0;
     let target_pos = Vec3::new(
@@ -202,7 +202,7 @@ pub fn spawn_person_placeholder(
         rng.gen_range(-half_size..half_size),
     );
     
-    // Zkus použít GLB model pro osobu (random výběr z dostupných modelů)
+    // Try to use a random GLB model for the person
     let people_models = if let Some(ref category) = building_category {
         asset_loader.get_people_models(category)
     } else {
@@ -217,8 +217,8 @@ pub fn spawn_person_placeholder(
         if let Some(gltf_handle) = asset_loader.get_gltf_handle(random_model_path) {
             if let Some(gltf) = gltf_assets.get(gltf_handle) {
                 if let Some(scene_handle) = gltf.scenes.first() {
-                    // Použij GLB model
-                    println!("✅ Použití GLB modelu pro osobu: {}", random_model_path);
+                    // Use the GLB model
+                    println!("✅ Using the GLB model for a person: {}", random_model_path);
                     commands.spawn((
                         SceneBundle {
                             scene: scene_handle.clone(),
@@ -241,15 +241,15 @@ pub fn spawn_person_placeholder(
                     ));
                     
                     let gender_str = match gender {
-                        Gender::Male => "Muž",
-                        Gender::Female => "Žena",
+                        Gender::Male => "Man",
+                        Gender::Female => "Woman",
                     };
-                    println!("👤 {} spawnuta: ID={}, Jméno='{} {}', Budova ID={}", 
+                    println!("👤 {} created: ID={}, Name='{} {}', Building ID={}", 
                              gender_str, person_id, first_name, last_name, building_id);
                     return;
                 } else {
-                    // Model nemá scény, vytvoř pending person
-                    println!("⏳ GLB model pro osobu nemá scény, vytváříme pending person: {}", random_model_path);
+                    // The model has no scenes, create a pending person
+                    println!("⏳ The GLB model for a person has no scenes, creating a pending person: {}", random_model_path);
                     commands.spawn((
                         PendingPerson {
                             person_id,
@@ -268,8 +268,8 @@ pub fn spawn_person_placeholder(
                     return;
                 }
             } else {
-                // Model ještě není načten, vytvoř pending person
-                println!("⏳ GLB model pro osobu ještě není načten, vytváříme pending person: {}", random_model_path);
+                // The model is not loaded yet, create a pending person
+                println!("⏳ The GLB model for a person is not loaded yet, creating a pending person: {}", random_model_path);
                 commands.spawn((
                     PendingPerson {
                         person_id,
@@ -288,26 +288,26 @@ pub fn spawn_person_placeholder(
                 return;
             }
         } else {
-            // Handle neexistuje, použijeme placeholder
-            println!("⚠️ Handle pro GLB model osoby neexistuje: {}, použijeme placeholder", random_model_path);
+            // There is no handle, use the placeholder
+            println!("⚠️ No handle for the GLB model of a person: {}, using a placeholder", random_model_path);
         }
     }
     
-    // Fallback na placeholder kostku (pokud nejsou žádné modely nebo handle neexistuje)
+    // Fallback to a placeholder block (no models or no handle)
     let person_mesh = meshes.add(Mesh::from(shape::Box::new(
         person_size,
         person_height,
         person_size,
     )));
     
-    // Material pro osobu podle pohlaví (muž = modrý, žena = červený)
+    // Colour by gender (man = blue, woman = red)
     let person_color = match gender {
-        Gender::Male => Color::rgb(0.2, 0.4, 0.8),  // Modrá
-        Gender::Female => Color::rgb(0.8, 0.2, 0.4),  // Červená
+        Gender::Male => Color::rgb(0.2, 0.4, 0.8),  // Blue
+        Gender::Female => Color::rgb(0.8, 0.2, 0.4),  // Red
     };
     let person_material = materials.add(person_color.into());
     
-    // Spawn osoby s pohybem
+    // Create the person with movement
     commands.spawn((
         PbrBundle {
             mesh: person_mesh,
@@ -331,14 +331,14 @@ pub fn spawn_person_placeholder(
     ));
     
     let gender_str = match gender {
-        Gender::Male => "Muž",
-        Gender::Female => "Žena",
+        Gender::Male => "Man",
+        Gender::Female => "Woman",
     };
-    println!("👤 {} spawnuta (placeholder): ID={}, Jméno='{} {}', Budova ID={}", 
+    println!("👤 {} created (placeholder): ID={}, Name='{} {}', Building ID={}", 
              gender_str, person_id, first_name, last_name, building_id);
 }
 
-// Systém pro spawnování lidí, když se jejich modely načtou
+// Creates people once their models are loaded
 pub fn spawn_pending_people(
     mut commands: Commands,
     mut pending_query: Query<(Entity, &PendingPerson), Without<Person>>,
@@ -349,9 +349,9 @@ pub fn spawn_pending_people(
         if let Some(gltf_handle) = asset_loader.get_gltf_handle(&pending.model_path) {
             if let Some(gltf) = gltf_assets.get(gltf_handle) {
                 if let Some(scene_handle) = gltf.scenes.first() {
-                    println!("✅ Model načten, spawnuji osobu: {}", pending.model_path);
+                    println!("✅ Model loaded, creating the person: {}", pending.model_path);
                     
-                    // Spawn skutečné osoby
+                    // Create the real person
                     commands.spawn((
                         SceneBundle {
                             scene: scene_handle.clone(),
@@ -374,13 +374,13 @@ pub fn spawn_pending_people(
                     ));
                     
                     let gender_str = match pending.gender {
-                        Gender::Male => "Muž",
-                        Gender::Female => "Žena",
+                        Gender::Male => "Man",
+                        Gender::Female => "Woman",
                     };
-                    println!("👤 {} spawnuta: ID={}, Jméno='{} {}', Budova ID={}", 
+                    println!("👤 {} created: ID={}, Name='{} {}', Building ID={}", 
                              gender_str, pending.person_id, pending.first_name, pending.last_name, pending.building_id);
                     
-                    // Odstraň pending person
+                    // Remove the pending person
                     commands.entity(entity).despawn();
                 }
             }
@@ -388,25 +388,25 @@ pub fn spawn_pending_people(
     }
 }
 
-// Pomocná funkce pro kontrolu kolize s budovou
+// Does the person collide with a building?
 fn check_building_collision(
     person_pos: Vec3,
     building_pos: Vec3,
     person_radius: f32,
 ) -> bool {
-    // Vzdálenost v horizontální rovině (ignorujeme Y)
+    // Horizontal distance (Y is ignored)
     let dx = person_pos.x - building_pos.x;
     let dz = person_pos.z - building_pos.z;
     let distance = (dx * dx + dz * dz).sqrt();
     
-    // Poloměr budovy (polovina šířky nebo hloubky, vezmeme větší)
+    // Building radius (half of the longer side)
     let building_radius = (BUILDING_WIDTH.max(BUILDING_DEPTH) / 2.0) + person_radius;
     
-    // Kolize, pokud je vzdálenost menší než součet poloměrů
+    // It is a collision if the distance is smaller than both radii together
     distance < building_radius
 }
 
-// Pomocná funkce pro kontrolu, zda je pozice na cestě
+// Is the position on a road?
 fn is_on_road(
     pos: Vec3,
     roads: &Query<&Transform, (With<Road>, Without<Person>)>,
@@ -418,7 +418,7 @@ fn is_on_road(
         let dz = pos.z - road_pos.z;
         let distance = (dx * dx + dz * dz).sqrt();
         
-        // Pokud je osoba blízko cesty (v rámci jedné grid buňky)
+        // Close to a road means within one grid cell
         if distance < road_check_radius {
             return true;
         }
@@ -426,7 +426,7 @@ fn is_on_road(
     false
 }
 
-// Systém pro pohyb lidí po mapě s kolizní detekcí
+// Moves people around the map with collision detection
 pub fn move_people(
     mut person_query: Query<(&mut Transform, &mut PersonMovement, &Person), With<Person>>,
     building_query: Query<(&Transform, &Building), Without<Person>>,
@@ -436,19 +436,19 @@ pub fn move_people(
 ) {
     let mut rng = rand::thread_rng();
     let half_size = MAP_SIZE / 2.0;
-    let person_radius = 0.15;  // Poloměr osoby (polovina z 0.3)
-    let road_check_radius = 0.6;  // Vzdálenost pro detekci cesty
+    let person_radius = 0.15;  // Radius of a person (half of 0.3)
+    let road_check_radius = 0.6;  // Distance for detecting a road
     
     for (mut transform, mut movement, person) in person_query.iter_mut() {
-        // Aktualizace timeru
+        // Update the timer
         movement.change_target_timer -= time.delta_seconds();
         
-        // Pokud je timer vypršený nebo jsme dosáhli cíle, vyber nový cíl
+        // Pick a new target when the timer ends or the target is reached
         let current_pos = transform.translation;
         let distance_to_target = current_pos.distance(movement.target_pos);
         
         if movement.change_target_timer <= 0.0 || distance_to_target < 0.5 {
-            // Nová náhodná cílová pozice (preferovat pozice na cestách)
+            // New random target, roads are preferred
             let mut attempts = 0;
             let mut new_target = Vec3::new(
                 rng.gen_range(-half_size..half_size),
@@ -456,7 +456,7 @@ pub fn move_people(
                 rng.gen_range(-half_size..half_size),
             );
             
-            // Zkus najít pozici na cestě (max 5 pokusů)
+            // Try to find a position on a road (up to 5 times)
             while attempts < 5 && !is_on_road(new_target, &road_query, road_check_radius) {
                 new_target = Vec3::new(
                     rng.gen_range(-half_size..half_size),
@@ -470,25 +470,25 @@ pub fn move_people(
             movement.change_target_timer = rng.gen_range(3.0..8.0);
         }
         
-        // Pohyb směrem k cíli
+        // Move towards the target
         let direction = (movement.target_pos - current_pos).normalize();
         let move_distance = movement.speed * time.delta_seconds();
         
-        // Nová pozice
+        // New position
         let new_pos = current_pos + direction * move_distance;
         
-        // Kontrola kolize s budovami pomocí globální mapy občanů
+        // Check collisions with buildings in the citizens' map
         let (new_grid_x, new_grid_z) = GridData::world_to_grid(new_pos);
         let mut has_collision = false;
         let mut blocking_building_pos: Option<Vec3> = None;
         
-        // Použij globální mapu občanů pro kontrolu, zda může osoba vstoupit na buňku
+        // Can the person enter this cell?
         if !citizen_map.can_enter_cell(new_grid_x, new_grid_z, person.building_id) {
             has_collision = true;
             
-            // Zkus najít pozici budovy pro alternativní pohyb
+            // Find the building, so the person can walk around it
             if let Some(building_id) = citizen_map.get_building_id(new_grid_x, new_grid_z) {
-                // Najdi transform budovy
+                // Find the transform of the building
                 for (building_transform, building) in building_query.iter() {
                     if building.id == building_id {
                         blocking_building_pos = Some(building_transform.translation);
@@ -498,21 +498,21 @@ pub fn move_people(
             }
         }
         
-        // Pokud je kolize, zkus najít alternativní směr
+        // On a collision, try another direction
         let final_pos = if has_collision {
-            // Pokud je kolize, zkus se pohybovat podél budovy
+            // On a collision, try to walk along the building
             if let Some(building_pos) = blocking_building_pos {
-                // Vypočítat směr od budovy
+                // Direction away from the building
                 let away_from_building = (current_pos - building_pos).normalize();
                 
-                // Zkus pohyb kolmo na směr k budově (podél budovy)
+                // Move at a right angle to that direction (along the building)
                 let perpendicular = Vec3::new(-away_from_building.z, 0.0, away_from_building.x);
                 let alternative_pos = current_pos + perpendicular * move_distance;
                 
-                // Zkontroluj, zda alternativní pozice není také v kolizi
+                // Check that the other position is free as well
                 let mut alt_has_collision = false;
                 for (building_transform, building) in building_query.iter() {
-                    // Ignoruj vlastní budovu
+                    // Ignore the person's own building
                     if building.id == person.building_id {
                         continue;
                     }
@@ -526,12 +526,12 @@ pub fn move_people(
                 if !alt_has_collision {
                     alternative_pos
                 } else {
-                    // Pokud ani alternativní směr nefunguje, zůstaň na místě a změň cíl
+                    // If that does not work either, stay and pick a new target
                     movement.change_target_timer = 0.0;
                     current_pos
                 }
             } else {
-                // Pokud není informace o budově, zůstaň na místě
+                // No information about the building, stay
                 movement.change_target_timer = 0.0;
                 current_pos
             }
@@ -539,7 +539,7 @@ pub fn move_people(
             new_pos
         };
         
-        // Kontrola hranic mapy
+        // Map limits
         let clamped_pos = Vec3::new(
             final_pos.x.clamp(-half_size, half_size),
             final_pos.y,
@@ -548,7 +548,7 @@ pub fn move_people(
         
         transform.translation = clamped_pos;
         
-        // Otočení osoby směrem pohybu (pokud se pohybuje a není kolize)
+        // Turn the person in the direction of movement
         if !has_collision && direction.length() > 0.01 {
             let look_at = current_pos + direction;
             transform.look_at(look_at, Vec3::Y);

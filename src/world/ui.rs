@@ -2,7 +2,7 @@ use bevy::prelude::*;
 use super::building_types::SelectedBuildingType;
 use super::assets::BuildingAssetLoader;
 
-// Resource pro uložení vybrané barvy budovy
+// Selected building colour
 #[derive(Resource)]
 pub struct SelectedBuildingColor {
     pub color: Color,
@@ -11,43 +11,43 @@ pub struct SelectedBuildingColor {
 impl Default for SelectedBuildingColor {
     fn default() -> Self {
         Self {
-            color: Color::rgb(0.6, 0.4, 0.2), // Výchozí hnědá
+            color: Color::rgb(0.6, 0.4, 0.2), // Default brown
         }
     }
 }
 
-// Dostupné barvy pro budovy
+// Available building colours
 const COLOR_OPTIONS: [Color; 3] = [
-    Color::rgb(0.6, 0.4, 0.2),  // Hnědá
-    Color::rgb(0.8, 0.2, 0.2),  // Červená
-    Color::rgb(0.2, 0.4, 0.8),  // Modrá
+    Color::rgb(0.6, 0.4, 0.2),  // Brown
+    Color::rgb(0.8, 0.2, 0.2),  // Red
+    Color::rgb(0.2, 0.4, 0.8),  // Blue
 ];
 
-// Komponenta pro tlačítko výběru barvy
+// Button for a colour
 #[derive(Component)]
 pub struct ColorButton {
     pub color: Color,
     pub index: usize,
 }
 
-// Komponenta pro tlačítko výběru kategorie (složky)
+// Button for a category (folder)
 #[derive(Component)]
 pub struct CategoryButton {
     pub category: String,
 }
 
-// Komponenta pro kontejner se seznamem kategorií
+// Container for the list of categories
 #[derive(Component)]
 pub struct CategoryListContainer;
 
-// Typ objektu k umístění
+// Type of object to place
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PlacementType {
     Building,
     Road,
 }
 
-// Resource pro uložení vybraného typu objektu
+// Selected object type
 #[derive(Resource)]
 pub struct SelectedPlacementType {
     pub placement_type: PlacementType,
@@ -61,24 +61,24 @@ impl Default for SelectedPlacementType {
     }
 }
 
-// Komponenta pro tlačítko výběru typu objektu
+// Button for an object type
 #[derive(Component)]
 pub struct PlacementTypeButton {
     pub placement_type: PlacementType,
 }
 
-// Komponenta pro tlačítko výběru modelu budovy
+// Button for a building model
 #[derive(Component)]
 pub struct ModelButton {
     pub model_path: String,
 }
 
-// Systém pro vytvoření GUI s výběrem barev, skupin a názvu
+// Creates the menu
 pub fn spawn_building_ui(
     mut commands: Commands,
 ) {
     
-    // Vytvoření UI node pro panel s tlačítky
+    // Panel with buttons
     commands.spawn(NodeBundle {
         style: Style {
             position_type: PositionType::Absolute,
@@ -91,9 +91,9 @@ pub fn spawn_building_ui(
         background_color: BackgroundColor(Color::rgba(0.1, 0.1, 0.1, 0.8)),
         ..default()
     }).with_children(|parent| {
-        // Nadpis pro typ objektu
+        // Heading for the object type
         parent.spawn(TextBundle::from_section(
-            "Typ objektu:",
+            "Object type:",
             TextStyle {
                 font_size: 18.0,
                 color: Color::WHITE,
@@ -101,7 +101,7 @@ pub fn spawn_building_ui(
             },
         ));
         
-        // Tlačítka pro výběr typu objektu
+        // Buttons for the object type
         parent.spawn((
             ButtonBundle {
                 style: Style {
@@ -120,7 +120,7 @@ pub fn spawn_building_ui(
             },
         )).with_children(|button_parent| {
             button_parent.spawn(TextBundle::from_section(
-                "Budova",
+                "Building",
                 TextStyle {
                     font_size: 12.0,
                     color: Color::WHITE,
@@ -147,7 +147,7 @@ pub fn spawn_building_ui(
             },
         )).with_children(|button_parent| {
             button_parent.spawn(TextBundle::from_section(
-                "Cesta",
+                "Road",
                 TextStyle {
                     font_size: 12.0,
                     color: Color::WHITE,
@@ -156,7 +156,7 @@ pub fn spawn_building_ui(
             ));
         });
         
-        // Oddělovač
+        // Separator
         parent.spawn(NodeBundle {
             style: Style {
                 width: Val::Px(120.0),
@@ -168,9 +168,9 @@ pub fn spawn_building_ui(
             ..default()
         });
         
-        // Nadpis pro kategorie (složky)
+        // Heading for the categories (folders)
         parent.spawn(TextBundle::from_section(
-            "Vyber kategorii:",
+            "Choose a category:",
             TextStyle {
                 font_size: 18.0,
                 color: Color::WHITE,
@@ -178,7 +178,7 @@ pub fn spawn_building_ui(
             },
         ));
         
-        // Tlačítka pro výběr kategorií (bude se aktualizovat podle dostupných složek)
+        // Buttons for the categories (filled in from the available folders)
         parent.spawn((
             NodeBundle {
                 style: Style {
@@ -191,7 +191,7 @@ pub fn spawn_building_ui(
             CategoryListContainer,
         ));
         
-        // Oddělovač
+        // Separator
         parent.spawn(NodeBundle {
             style: Style {
                 width: Val::Px(120.0),
@@ -203,9 +203,9 @@ pub fn spawn_building_ui(
             ..default()
         });
         
-        // Nadpis pro modely
+        // Heading for the models
         parent.spawn(TextBundle::from_section(
-            "Vyber model:",
+            "Choose a model:",
             TextStyle {
                 font_size: 18.0,
                 color: Color::WHITE,
@@ -213,7 +213,7 @@ pub fn spawn_building_ui(
             },
         ));
         
-        // Scrollable container pro modely (bude se aktualizovat podle vybrané skupiny)
+        // Scrollable container for the models (filled in from the selected category)
         parent.spawn((
             NodeBundle {
                 style: Style {
@@ -230,22 +230,22 @@ pub fn spawn_building_ui(
     });
 }
 
-// Komponenta pro kontejner se seznamem modelů
+// Container for the list of models
 #[derive(Component)]
 pub struct ModelListContainer;
 
-// Systém pro inicializaci kategorií při startu (pouze jednou)
+// Creates the category buttons at startup (only once)
 pub fn init_categories(
     asset_loader: Res<BuildingAssetLoader>,
     mut commands: Commands,
     category_list_query: Query<Entity, With<CategoryListContainer>>,
     category_button_query: Query<Entity, With<CategoryButton>>,
 ) {
-    // Inicializuj pouze pokud ještě nejsou vytvořeny tlačítka
+    // Only if the buttons do not exist yet
     if category_button_query.is_empty() {
         if let Ok(container_entity) = category_list_query.get_single() {
             let categories = asset_loader.get_categories();
-            println!("📁 Načteno {} kategorií: {:?}", categories.len(), categories);
+            println!("📁 Loaded {} categories: {:?}", categories.len(), categories);
             for category in categories.iter() {
                 let category_clone = category.clone();
                 commands.entity(container_entity).with_children(|parent| {
@@ -281,7 +281,7 @@ pub fn init_categories(
     }
 }
 
-// Systém pro zpracování kliknutí na tlačítka kategorií
+// Handles clicks on the category buttons
 pub fn handle_category_button_clicks(
     mut interaction_query: Query<(&Interaction, &CategoryButton), (Changed<Interaction>, With<Button>)>,
     mut selected_type: ResMut<SelectedBuildingType>,
@@ -292,14 +292,14 @@ pub fn handle_category_button_clicks(
     for (interaction, category_button) in interaction_query.iter() {
         if *interaction == Interaction::Pressed {
             selected_type.category = Some(category_button.category.clone());
-            selected_type.model_path = None;  // Reset výběru modelu při změně kategorie
+            selected_type.model_path = None;  // Changing the category resets the model
             
-            // Aktualizace seznamu modelů
+            // Update the list of models
             if let Ok(container_entity) = model_list_query.get_single() {
-                // Smazání starých tlačítek
+                // Remove the old buttons
                 commands.entity(container_entity).despawn_descendants();
                 
-                // Přidání nových tlačítek pro modely v této kategorii
+                // Add buttons for the models in this category
                 let models: Vec<String> = asset_loader.get_building_models(&category_button.category)
                     .iter()
                     .cloned()
@@ -345,12 +345,12 @@ pub fn handle_category_button_clicks(
                 }
             }
             
-            println!("🏢 Vybraná kategorie: {}", category_button.category);
+            println!("🏢 Selected category: {}", category_button.category);
         }
     }
 }
 
-// Systém pro zpracování kliknutí na tlačítka modelů
+// Handles clicks on the model buttons
 pub fn handle_model_button_clicks(
     mut interaction_query: Query<(&Interaction, &ModelButton), (Changed<Interaction>, With<Button>)>,
     mut selected_type: ResMut<SelectedBuildingType>,
@@ -359,18 +359,18 @@ pub fn handle_model_button_clicks(
         if *interaction == Interaction::Pressed {
             selected_type.model_path = Some(model_button.model_path.clone());
             selected_type.name = model_button.model_path.split('/').last().unwrap_or(&model_button.model_path).to_string();
-            println!("🏗️ Vybraný model: {} (cesta: {})", selected_type.name, model_button.model_path);
+            println!("🏗️ Selected model: {} (path: {})", selected_type.name, model_button.model_path);
         }
     }
 }
 
-// Systém pro aktualizaci vzhledu tlačítka modelu
+// Updates the look of the model buttons
 pub fn update_model_button_styles(
     mut button_query: Query<(&ModelButton, &mut BackgroundColor), With<Button>>,
     selected_type: Res<SelectedBuildingType>,
 ) {
     for (model_button, mut background_color) in button_query.iter_mut() {
-        // Zvýraznění vybraného modelu
+        // Highlight the selected model
         if let Some(ref selected_path) = selected_type.model_path {
             if model_button.model_path == *selected_path {
                 *background_color = BackgroundColor(Color::rgb(0.4, 0.6, 0.4));
@@ -383,13 +383,13 @@ pub fn update_model_button_styles(
     }
 }
 
-// Systém pro aktualizaci vzhledu tlačítka kategorie (zvýraznění vybrané kategorie)
+// Updates the look of the category buttons
 pub fn update_category_button_styles(
     mut button_query: Query<(&CategoryButton, &mut BackgroundColor), With<Button>>,
     selected_type: Res<SelectedBuildingType>,
 ) {
     for (category_button, mut background_color) in button_query.iter_mut() {
-        // Zvýraznění vybrané kategorie (světlejší)
+        // Highlight the selected category (lighter)
         if let Some(ref selected_category) = selected_type.category {
             if category_button.category == *selected_category {
                 *background_color = BackgroundColor(Color::rgb(0.5, 0.5, 0.5));
@@ -402,7 +402,7 @@ pub fn update_category_button_styles(
     }
 }
 
-// Systém pro zpracování kliknutí na tlačítka typu objektu
+// Handles clicks on the object type buttons
 pub fn handle_placement_type_button_clicks(
     mut interaction_query: Query<(&Interaction, &PlacementTypeButton), (Changed<Interaction>, With<Button>)>,
     mut selected_placement_type: ResMut<SelectedPlacementType>,
@@ -411,21 +411,21 @@ pub fn handle_placement_type_button_clicks(
         if *interaction == Interaction::Pressed {
             selected_placement_type.placement_type = type_button.placement_type;
             let type_name = match type_button.placement_type {
-                PlacementType::Building => "Budova",
-                PlacementType::Road => "Cesta",
+                PlacementType::Building => "Building",
+                PlacementType::Road => "Road",
             };
-            println!("📦 Vybraný typ: {}", type_name);
+            println!("📦 Selected type: {}", type_name);
         }
     }
 }
 
-// Systém pro aktualizaci vzhledu tlačítka typu objektu (zvýraznění vybraného typu)
+// Updates the look of the object type buttons
 pub fn update_placement_type_button_styles(
     mut button_query: Query<(&PlacementTypeButton, &mut BackgroundColor), With<Button>>,
     selected_placement_type: Res<SelectedPlacementType>,
 ) {
     for (type_button, mut background_color) in button_query.iter_mut() {
-        // Zvýraznění vybraného typu (světlejší)
+        // Highlight the selected type (lighter)
         if type_button.placement_type == selected_placement_type.placement_type {
             *background_color = BackgroundColor(Color::rgb(0.5, 0.5, 0.5));
         } else {

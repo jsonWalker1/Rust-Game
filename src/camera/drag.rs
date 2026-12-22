@@ -5,14 +5,14 @@ use super::resources::CameraDragState;
 use super::bounds::clamp_camera_position;
 use super::config::DRAG_SENSITIVITY;
 
-// Listener: Začátek tažení myší
+// Listener: mouse drag starts
 pub fn camera_drag_start(
     mut mouse_button_events: EventReader<MouseButtonInput>,
     mut drag_state: ResMut<CameraDragState>,
     windows: Query<&Window>,
 ) {
     for event in mouse_button_events.iter() {
-        // Začátek tažení při stisknutí levého tlačítka myši
+        // Start when the left mouse button is pressed
         if event.button == MouseButton::Left && event.state.is_pressed() {
             let window = windows.single();
             if let Some(cursor_pos) = window.cursor_position() {
@@ -23,7 +23,7 @@ pub fn camera_drag_start(
     }
 }
 
-// Controller: Aktualizace pozice kamery při tažení
+// Controller: moves the camera while dragging
 pub fn camera_drag(
     mut drag_state: ResMut<CameraDragState>,
     mut camera_query: Query<&mut Transform, With<Camera>>,
@@ -36,33 +36,33 @@ pub fn camera_drag(
     let window = windows.single();
     if let Some(current_cursor_pos) = window.cursor_position() {
         if let Some(last_pos) = drag_state.last_cursor_pos {
-            // Vypočítání rozdílu pozice myši
+            // How far the mouse moved
             let delta = current_cursor_pos - last_pos;
             
-            // Aplikace pohybu na kameru
+            // Apply the movement to the camera
             if let Ok(mut transform) = camera_query.get_single_mut() {
-                // Pohyb v rovině XZ (horizontálně)
-                // Invertovaný směr - když táhneme doprava, kamera se pohybuje doleva
+                // Move in the XZ plane (horizontally)
+                // Inverted: dragging right moves the camera left
                 transform.translation.x -= delta.x * DRAG_SENSITIVITY;
-                transform.translation.z -= delta.y * DRAG_SENSITIVITY; // Y je v Bevy obráceně
+                transform.translation.z -= delta.y * DRAG_SENSITIVITY; // Y is inverted in Bevy
                 
-                // Omezení pozice kamery (výška a hranice mapy)
+                // Keep the camera inside the height and map limits
                 clamp_camera_position(&mut transform);
             }
             
-            // Aktualizace poslední pozice
+            // Remember the last position
             drag_state.last_cursor_pos = Some(current_cursor_pos);
         }
     }
 }
 
-// Listener: Konec tažení myší
+// Listener: mouse drag ends
 pub fn camera_drag_end(
     mut mouse_button_events: EventReader<MouseButtonInput>,
     mut drag_state: ResMut<CameraDragState>,
 ) {
     for event in mouse_button_events.iter() {
-        // Konec tažení při uvolnění levého tlačítka myši
+        // Stop when the left mouse button is released
         if event.button == MouseButton::Left && event.state == ButtonState::Released {
             drag_state.is_dragging = false;
             drag_state.last_cursor_pos = None;

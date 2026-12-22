@@ -2,7 +2,7 @@ use bevy::prelude::*;
 use super::grid::{GridData, GridCell};
 use super::config::{GRID_CELL_SIZE, ROAD_HEIGHT, ROAD_COLOR};
 
-// Komponenta pro označení cesty
+// Marks a road
 #[derive(Component)]
 pub struct Road {
     pub id: u32,
@@ -10,7 +10,7 @@ pub struct Road {
     pub grid_z: i32,
 }
 
-// Veřejná funkce pro vytvoření cesty na grid pozici
+// Creates a road at a grid position
 pub fn spawn_road_at_grid(
     commands: &mut Commands,
     meshes: &mut ResMut<Assets<Mesh>>,
@@ -21,20 +21,20 @@ pub fn spawn_road_at_grid(
     grid_z: i32,
 ) {
     let world_pos = GridData::grid_to_world(grid_x, grid_z);
-    // Cesta je na zemi, mírně nad terénem
+    // The road lies slightly above the terrain
     let road_pos = Vec3::new(world_pos.x, ROAD_HEIGHT / 2.0, world_pos.z);
     
-    // Vytvoření mesh pro cestu (plochá kostka pokrývající celou grid buňku)
+    // Flat block that covers the whole grid cell
     let road_mesh = meshes.add(Mesh::from(shape::Box::new(
-        GRID_CELL_SIZE * 0.95,  // Mírně menší, aby nebyly vidět mezery
+        GRID_CELL_SIZE * 0.95,  // Slightly smaller than the cell
         ROAD_HEIGHT,
         GRID_CELL_SIZE * 0.95,
     )));
     
-    // Material pro cestu
+    // Road material
     let road_material = materials.add(ROAD_COLOR.into());
     
-    // Spawn cesty
+    // Create the road
     let entity = commands.spawn((
         PbrBundle {
             mesh: road_mesh,
@@ -53,11 +53,11 @@ pub fn spawn_road_at_grid(
         },
     )).id();
     
-    // Uložení entity do grid dat
+    // Store the entity in the grid data
     if GridData::is_valid(grid_x, grid_z) {
         grid_data.cells[grid_z as usize][grid_x as usize] = Some(entity);
     }
     
-    println!("🛣️ Cesta spawnuta: ID={}, Grid=({}, {})", road_id, grid_x, grid_z);
+    println!("🛣️ Road created: ID={}, Grid=({}, {})", road_id, grid_x, grid_z);
 }
 

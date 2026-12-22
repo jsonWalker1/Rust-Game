@@ -1,13 +1,13 @@
 use bevy::prelude::*;
 
-// Resource pro uložení stavu tažení myší
+// State of the mouse drag
 #[derive(Resource, Default)]
 pub struct CameraDragState {
     pub is_dragging: bool,
     pub last_cursor_pos: Option<Vec2>,
 }
 
-// Resource pro uložení stavu rotace kamery
+// State of the camera rotation
 #[derive(Resource, Default)]
 pub struct CameraRotateState {
     pub is_rotating: bool,

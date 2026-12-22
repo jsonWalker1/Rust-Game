@@ -1,21 +1,21 @@
 use bevy::prelude::*;
 
-// Definice skupin budov
+// Building groups
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum BuildingGroup {
-    Residential,  // Bydlení
-    Commercial,   // Obchodní
-    Industrial,   // Průmyslové
-    Public,       // Veřejné
+    Residential,  // Houses
+    Commercial,   // Shops
+    Industrial,   // Industry
+    Public,       // Public buildings
 }
 
 impl BuildingGroup {
     pub fn name(&self) -> &'static str {
         match self {
-            BuildingGroup::Residential => "Bydlení",
-            BuildingGroup::Commercial => "Obchodní",
-            BuildingGroup::Industrial => "Průmyslové",
-            BuildingGroup::Public => "Veřejné",
+            BuildingGroup::Residential => "Residential",
+            BuildingGroup::Commercial => "Commercial",
+            BuildingGroup::Industrial => "Industrial",
+            BuildingGroup::Public => "Public",
         }
     }
     
@@ -29,7 +29,7 @@ impl BuildingGroup {
     }
 }
 
-// Resource pro správu ID budov
+// Hands out building IDs
 #[derive(Resource)]
 pub struct BuildingIdManager {
     next_id: u32,
@@ -49,22 +49,22 @@ impl BuildingIdManager {
     }
 }
 
-// Resource pro uložení vybrané kategorie a názvu budovy
+// Selected category and building name
 #[derive(Resource)]
 pub struct SelectedBuildingType {
-    pub category: Option<String>,  // Název složky (kategorie)
+    pub category: Option<String>,  // Folder name (category)
     pub name: String,
-    pub model_path: Option<String>,  // Cesta k vybranému GLB modelu
-    pub rotation: f32,  // Rotace modelu v radiánech (0, 90, 180, 270 stupňů)
+    pub model_path: Option<String>,  // Path to the selected GLB model
+    pub rotation: f32,  // Model rotation in radians (0, 90, 180 or 270 degrees)
 }
 
 impl Default for SelectedBuildingType {
     fn default() -> Self {
         Self {
             category: None,
-            name: "Dům".to_string(),
+            name: "House".to_string(),
             model_path: None,
-            rotation: 0.0,  // Výchozí rotace: 0 stupňů
+            rotation: 0.0,  // Default rotation: 0 degrees
         }
     }
 }

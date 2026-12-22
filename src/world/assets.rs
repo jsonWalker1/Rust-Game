@@ -2,14 +2,14 @@ use bevy::prelude::*;
 use bevy::gltf::Gltf;
 use std::collections::HashMap;
 
-// Resource pro správu načtených GLB modelů budov
+// Loaded GLB models of buildings and people
 #[derive(Resource)]
 pub struct BuildingAssetLoader {
-    // Mapování názvu složky na seznam cest k GLB modelům budov
+    // Folder name -> paths of the building models
     pub building_models: HashMap<String, Vec<String>>,
-    // Mapování názvu složky na seznam cest k GLB modelům lidí
+    // Folder name -> paths of the people models
     pub people_models: HashMap<String, Vec<String>>,
-    // Mapování cesty na Handle<Gltf>
+    // Path -> Handle<Gltf>
     pub gltf_handles: HashMap<String, Handle<Gltf>>,
 }
 
@@ -21,7 +21,7 @@ impl Default for BuildingAssetLoader {
             gltf_handles: HashMap::new(),
         };
         
-        // Mapování názvů složek na modely budov a lidí
+        // Folder names and their building and people models
         // citizen_house
         loader.building_models.insert(
             "citizen_house".to_string(),
@@ -84,42 +84,42 @@ impl Default for BuildingAssetLoader {
 }
 
 impl BuildingAssetLoader {
-    // Získání seznamu dostupných modelů pro danou složku
+    // Building models in a folder
     pub fn get_building_models(&self, folder_name: &str) -> &[String] {
         self.building_models.get(folder_name)
             .map(|v| v.as_slice())
             .unwrap_or(&[])
     }
     
-    // Získání seznamu dostupných modelů lidí pro danou složku
+    // People models in a folder
     pub fn get_people_models(&self, folder_name: &str) -> &[String] {
         self.people_models.get(folder_name)
             .map(|v| v.as_slice())
             .unwrap_or(&[])
     }
     
-    // Získání seznamu všech dostupných složek (kategorií)
+    // All folders (categories)
     pub fn get_categories(&self) -> Vec<String> {
         self.building_models.keys().cloned().collect()
     }
     
-    // Získání Handle pro danou cestu
+    // Handle for a path
     pub fn get_gltf_handle(&self, path: &str) -> Option<&Handle<Gltf>> {
         self.gltf_handles.get(path)
     }
     
-    // Přidání Handle pro danou cestu
+    // Stores a handle for a path
     pub fn add_gltf_handle(&mut self, path: String, handle: Handle<Gltf>) {
         self.gltf_handles.insert(path, handle);
     }
 }
 
-// Systém pro načtení všech GLB modelů při startu
+// Loads all GLB models at startup
 pub fn load_building_assets(
     mut asset_loader: ResMut<BuildingAssetLoader>,
     asset_server: Res<AssetServer>,
 ) {
-    // Načteme všechny modely budov
+    // Building models
     let building_paths: Vec<String> = asset_loader.building_models.values()
         .flat_map(|models| models.iter().cloned())
         .collect();
@@ -129,7 +129,7 @@ pub fn load_building_assets(
         asset_loader.add_gltf_handle(model_path.clone(), handle);
     }
     
-    // Načteme všechny modely lidí
+    // People models
     let people_paths: Vec<String> = asset_loader.people_models.values()
         .flat_map(|models| models.iter().cloned())
         .collect();
@@ -139,6 +139,6 @@ pub fn load_building_assets(
         asset_loader.add_gltf_handle(model_path.clone(), handle);
     }
     
-    println!("📦 Načítání GLB modelů dokončeno");
+    println!("📦 GLB models loaded");
 }
 

@@ -1,28 +1,28 @@
-// Konfigurace světa
+// World settings
 use bevy::prelude::*;
 
-// Velikost mapy
-pub const MAP_SIZE: f32 = 30.0;  // Velikost mapy v jednotkách
+// Map size
+pub const MAP_SIZE: f32 = 30.0;  // Map size in units
 
-// Grid konfigurace
-pub const GRID_CELL_SIZE: f32 = 1.0;  // Velikost jedné buňky gridu
-pub const GRID_SIZE: usize = 30;     // Počet buněk na jedné straně (15x15 grid)
+// Grid settings
+pub const GRID_CELL_SIZE: f32 = 1.0;  // Size of one grid cell
+pub const GRID_SIZE: usize = 30;     // Number of cells on one side (30x30 grid)
 
-// Building placeholdery
+// Building placeholders
 pub const BUILDING_HEIGHT: f32 = 2.0;
 pub const BUILDING_WIDTH: f32 = 0.8;
 pub const BUILDING_DEPTH: f32 = 0.8;
 
-// Barvy
-pub const FLOOR_COLOR: Color = Color::rgb(0.0, 0.4, 0.0);  // Tmavě zelená
-pub const GRID_LINE_COLOR: Color = Color::rgb(0.3, 0.3, 0.3);  // Šedá
-pub const BUILDING_COLOR: Color = Color::rgb(0.6, 0.4, 0.2);  // Hnědá (dřevo/cihla)
-pub const ROAD_COLOR: Color = Color::rgb(0.4, 0.4, 0.4);  // Šedá pro cesty
+// Colours
+pub const FLOOR_COLOR: Color = Color::rgb(0.0, 0.4, 0.0);  // Dark green
+pub const GRID_LINE_COLOR: Color = Color::rgb(0.3, 0.3, 0.3);  // Grey
+pub const BUILDING_COLOR: Color = Color::rgb(0.6, 0.4, 0.2);  // Brown (wood or brick)
+pub const ROAD_COLOR: Color = Color::rgb(0.4, 0.4, 0.4);  // Grey for roads
 
-// Cesty
-pub const ROAD_HEIGHT: f32 = 0.05;  // Velmi nízká výška pro cestu
+// Roads
+pub const ROAD_HEIGHT: f32 = 0.05;  // Roads are almost flat
 
-// Osvětlení
+// Lighting
 pub const LIGHT_INTENSITY: f32 = 2000.0;
 pub const LIGHT_POSITION: (f32, f32, f32) = (0.0, 5.0, 0.0);
 

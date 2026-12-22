@@ -1,39 +1,39 @@
-// Konfigurace času (Cities: Skylines styl)
+// Time settings (Cities: Skylines style)
 use bevy::prelude::*;
 
-// Počáteční čas (24 hodinový formát)
-pub const START_HOUR: u32 = 6;  // Začínáme v 6:00 ráno
+// Starting time (24-hour format)
+pub const START_HOUR: u32 = 6;  // The game starts at 6:00 in the morning
 pub const START_MINUTE: u32 = 0;
 
-// Rychlost času - Cities: Skylines styl
-// Kolik minut herního času uběhne za 1 sekundu reálného času
+// Speed of time, Cities: Skylines style
+// Minutes of game time per second of real time
 // 
-// Cities: Skylines: 1 den (24 hodin) = cca 10-15 minut reálného času
-// Příklad výpočtu:
-//   - 1 den = 24 hodin = 1440 minut herního času
-//   - 1 den = 12 minut reálného času = 720 sekund
-//   - MINUTES_PER_SECOND = 1440 / 720 = 2.0 minut herního času za sekundu
+// Cities: Skylines: 1 day (24 hours) = about 10-15 minutes of real time
+// Example:
+//   - 1 day = 24 hours = 1440 minutes of game time
+//   - 1 day = 12 minutes of real time = 720 seconds
+//   - MINUTES_PER_SECOND = 1440 / 720 = 2.0 minutes of game time per second
 //
-// Nastavení rychlosti:
-//   - 1.0 = 1 den za 24 minut reálného času (pomalé)
-//   - 2.0 = 1 den za 12 minut reálného času (standardní Cities: Skylines)
-//   - 3.0 = 1 den za 8 minut reálného času (rychlejší)
-//   - 4.0 = 1 den za 6 minut reálného času (velmi rychlé)
-pub const MINUTES_PER_SECOND: f32 = 2.0;  // 1 den za 12 minut reálného času (Cities: Skylines styl)
+// Speed options:
+//   - 1.0 = 1 day in 24 minutes of real time (slow)
+//   - 2.0 = 1 day in 12 minutes of real time (Cities: Skylines default)
+//   - 3.0 = 1 day in 8 minutes of real time (faster)
+//   - 4.0 = 1 day in 6 minutes of real time (very fast)
+pub const MINUTES_PER_SECOND: f32 = 2.0;  // 1 day in 12 minutes of real time
 
-// Barvy pro zobrazení času v UI
-pub const TIME_TEXT_COLOR: Color = Color::rgb(1.0, 1.0, 1.0);  // Bílá
-pub const TIME_TEXT_SIZE: f32 = 24.0;  // Velikost písma
+// Colours of the clock in the UI
+pub const TIME_TEXT_COLOR: Color = Color::rgb(1.0, 1.0, 1.0);  // White
+pub const TIME_TEXT_SIZE: f32 = 24.0;  // Font size
 
-// Pozice časového UI
+// Position of the clock
 pub const TIME_UI_TOP: f32 = 10.0;
 pub const TIME_UI_RIGHT: f32 = 10.0;
 
-// Roční období - Cities: Skylines styl
-// Kolik dní trvá jedno roční období
-// V Cities: Skylines obvykle každé roční období trvá několik dní
-pub const DAYS_PER_SEASON: u32 = 3;  // Každé roční období trvá 3 dny
+// Seasons, Cities: Skylines style
+// How many days one season takes
+// In Cities: Skylines a season usually takes several days
+pub const DAYS_PER_SEASON: u32 = 3;  // Every season takes 3 days
 
-// Počáteční roční období (0 = Jaro, 1 = Léto, 2 = Podzim, 3 = Zima)
-pub const START_SEASON: u32 = 0;  // Začínáme na jaře
+// Starting season (0 = spring, 1 = summer, 2 = autumn, 3 = winter)
+pub const START_SEASON: u32 = 0;  // The game starts in spring
 

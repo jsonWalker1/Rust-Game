@@ -1,25 +1,25 @@
 use bevy::prelude::*;
 
-// Modul pro konfiguraci
+// Settings
 mod config;
 use config::*;
 
-// Enum pro roční období
+// Seasons
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Season {
-    Spring,  // Jaro
-    Summer,  // Léto
-    Autumn,  // Podzim
-    Winter,  // Zima
+    Spring,
+    Summer,
+    Autumn,
+    Winter,
 }
 
 impl Season {
     pub fn name(&self) -> &'static str {
         match self {
-            Season::Spring => "Jaro",
-            Season::Summer => "Léto",
-            Season::Autumn => "Podzim",
-            Season::Winter => "Zima",
+            Season::Spring => "Spring",
+            Season::Summer => "Summer",
+            Season::Autumn => "Autumn",
+            Season::Winter => "Winter",
         }
     }
     
@@ -32,18 +32,18 @@ impl Season {
         }
     }
     
-    // Převod z indexu (0-3) na roční období
+    // Index (0-3) -> season
     pub fn from_index(index: u32) -> Self {
         match index % 4 {
             0 => Season::Spring,
             1 => Season::Summer,
             2 => Season::Autumn,
             3 => Season::Winter,
-            _ => Season::Spring,  // Fallback (nemělo by se stát)
+            _ => Season::Spring,  // Fallback (should not happen)
         }
     }
     
-    // Převod ročního období na index (0-3)
+    // Season -> index (0-3)
     pub fn to_index(&self) -> u32 {
         match self {
             Season::Spring => 0,
@@ -54,14 +54,14 @@ impl Season {
     }
 }
 
-// Resource pro uložení herního času
+// Game time
 #[derive(Resource)]
 pub struct GameTime {
     pub hour: u32,      // 0-23
     pub minute: u32,   // 0-59
-    pub total_minutes: f32,  // Celkový počet minut od půlnoci (s desetinnými místy pro přesnost)
-    pub day: u32,      // Den od začátku hry (0 = první den)
-    pub season: Season,  // Aktuální roční období
+    pub total_minutes: f32,  // Minutes since midnight, with decimals for accuracy
+    pub day: u32,      // Day since the start of the game (0 = first day)
+    pub season: Season,  // Current season
 }
 
 impl Default for GameTime {
@@ -77,76 +77,76 @@ impl Default for GameTime {
 }
 
 impl GameTime {
-    // Přidání minut k času
+    // Adds minutes to the time
     pub fn add_minutes(&mut self, minutes: f32) {
         let old_day = self.day;
         
-        // Přidáme minuty (i desetinné části)
+        // Add the minutes, including the decimal part
         self.total_minutes += minutes;
         
-        // Přepočet hodin a minut
+        // Update hours and minutes
         let total_minutes_int = self.total_minutes as u32;
         self.hour = (total_minutes_int / 60) % 24;
         self.minute = total_minutes_int % 60;
         
-        // Přepočet dne (každých 24 hodin = 1 den)
+        // Update the day (every 24 hours)
         let new_day = total_minutes_int / (24 * 60);
         self.day = new_day;
         
-        // Kontrola změny ročního období
+        // Did the season change?
         if new_day != old_day {
             self.update_season();
         }
     }
     
-    // Aktualizace ročního období na základě dne
+    // Updates the season from the day
     fn update_season(&mut self) {
-        // Každé roční období trvá DAYS_PER_SEASON dní
+        // Every season takes DAYS_PER_SEASON days
         let season_index = (self.day / DAYS_PER_SEASON) % 4;
         self.season = Season::from_index(season_index);
     }
     
-    // Formátování času jako string (HH:MM)
+    // Time as text (HH:MM)
     pub fn format(&self) -> String {
         format!("{:02}:{:02}", self.hour, self.minute)
     }
     
-    // Získání času jako float (0.0 = půlnoc, 1.0 = další půlnoc)
+    // Time as a number (0.0 = midnight, 1.0 = next midnight)
     pub fn normalized(&self) -> f32 {
         self.total_minutes / (24.0 * 60.0)
     }
     
-    // Kontrola, zda je den (6:00 - 22:00)
+    // Is it day (6:00 - 22:00)?
     pub fn is_day(&self) -> bool {
         self.hour >= 6 && self.hour < 22
     }
     
-    // Kontrola, zda je noc (22:00 - 6:00)
+    // Is it night (22:00 - 6:00)?
     pub fn is_night(&self) -> bool {
         !self.is_day()
     }
     
-    // Získání názvu ročního období s emoji
+    // Name of the season with an emoji
     pub fn season_display(&self) -> String {
         format!("{} {}", self.season.emoji(), self.season.name())
     }
 }
 
-// Komponenta pro UI text zobrazující čas
+// Text that shows the time
 #[derive(Component)]
 pub struct TimeDisplay;
 
-// Systém pro aktualizaci herního času
+// Updates the game time
 pub fn update_game_time(
     mut game_time: ResMut<GameTime>,
     time: Res<Time>,
 ) {
-    // Vypočítáme, kolik minut přidat na základě delta time a rychlosti času
+    // Minutes to add, from the delta time and the speed of time
     let minutes_to_add = time.delta_seconds() * MINUTES_PER_SECOND;
     game_time.add_minutes(minutes_to_add);
 }
 
-// Systém pro vytvoření UI zobrazujícího čas
+// Creates the clock in the UI
 pub fn spawn_time_ui(
     mut commands: Commands,
 ) {
@@ -165,7 +165,7 @@ pub fn spawn_time_ui(
         },
         TimeDisplay,
     )).with_children(|parent| {
-        // Čas
+        // Time
         parent.spawn((
             TextBundle::from_section(
                 "00:00",
@@ -178,7 +178,7 @@ pub fn spawn_time_ui(
             TimeText,
         ));
         
-        // Roční období
+        // Season
         parent.spawn((
             TextBundle::from_section(
                 "🌸 Jaro",
@@ -193,22 +193,22 @@ pub fn spawn_time_ui(
     });
 }
 
-// Komponenta pro označení textu času
+// Marks the time text
 #[derive(Component)]
 pub struct TimeText;
 
-// Komponenta pro označení textu ročního období
+// Marks the season text
 #[derive(Component)]
 pub struct SeasonText;
 
-// Systém pro aktualizaci textu času v UI
+// Updates the clock in the UI
 pub fn update_time_display(
     game_time: Res<GameTime>,
     mut time_text_query: Query<&mut Text, (With<TimeText>, Without<SeasonText>)>,
     mut season_text_query: Query<&mut Text, (With<SeasonText>, Without<TimeText>)>,
 ) {
-    // Aktualizujeme vždy, protože čas se mění každý frame
-    // Aktualizace času
+    // Always update, because the time changes every frame
+    // Update the time
     let time_string = game_time.format();
     for mut text in time_text_query.iter_mut() {
         if !text.sections.is_empty() {
@@ -216,7 +216,7 @@ pub fn update_time_display(
         }
     }
     
-    // Aktualizace ročního období (pouze pokud se změnilo)
+    // Update the season, only when it changed
     if game_time.is_changed() {
         let season_string = game_time.season_display();
         for mut text in season_text_query.iter_mut() {

@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-// Moduly
+// Modules
 mod config;
 mod grid;
 mod buildings;
@@ -18,14 +18,14 @@ mod preview;
 mod rotation;
 mod citizen_memory;
 
-// Re-exporty (pouze to, co je potřeba externě)
+// Re-exports, only what is needed outside
 pub use time::{GameTime, Season};
 
 pub struct WorldPlugin;
 
 impl Plugin for WorldPlugin {
     fn build(&self, app: &mut App) {
-        // Inicializace resources předem
+        // Prepare the resources first
         app.init_resource::<grid::GridData>();
         app.init_resource::<citizen_memory::CitizenWorldMap>();
         app.init_resource::<ui::SelectedPlacementType>();
@@ -37,46 +37,46 @@ impl Plugin for WorldPlugin {
         app.init_resource::<model_config::ModelConfigManager>();
         
         app.add_systems(Startup, (
-            // Načtení GLB modelů (musí být první, aby byly kategorie dostupné)
+            // Load the GLB models (has to be first, so the categories are available)
             assets::load_building_assets,
             
-            // Vytvoření terénu
+            // Create the terrain
             terrain::spawn_floor,
             
-            // Vytvoření oblohy (před osvětlením)
+            // Create the sky (before the lighting)
             lighting::spawn_sky,
             
-            // Vytvoření osvětlení
+            // Create the lighting
             lighting::spawn_light,
             
-            // Vytvoření grid vizualizace (volitelné - pro debug)
+            // Draw the grid (optional, for debugging)
             grid::spawn_grid_visualization,
             
-            // Vytvoření GUI s výběrem kategorií
+            // Create the category menu
             ui::spawn_building_ui,
             
-            // Vytvoření UI pro zobrazení času
+            // Create the clock in the UI
             time::spawn_time_ui,
         ));
         
-        // Inicializace kategorií v UI (po načtení assetů a vytvoření UI)
+        // Fill in the categories (after the assets and the UI exist)
         app.add_systems(Update, ui::init_categories);
         
         app.add_systems(Update, (
-            // Spawnování budov, když se jejich modely načtou
+            // Create buildings once their models are loaded
             buildings::spawn_pending_buildings,
-            // Spawnování lidí, když se jejich modely načtou
+            // Create people once their models are loaded
             people::spawn_pending_people,
             
-            // Synchronizace globální mapy občanů s grid daty (po spawnování budov)
+            // Sync the citizens' map with the grid data (after buildings are created)
             citizen_memory::sync_citizen_map,
             
             time::update_game_time,
             time::update_time_display,
-            lighting::update_sun_light, // Aktualizace slunečního světla podle času
-            lighting::update_sky, // Aktualizace barvy oblohy podle času
-            rotation::handle_building_rotation, // Rotace modelu pomocí klávesy R
-            preview::update_building_preview, // Aktualizace preview modelu a označení grid buněk
+            lighting::update_sun_light, // Sunlight by time of day
+            lighting::update_sky, // Sky colour by time of day
+            rotation::handle_building_rotation, // Rotates the model before it is placed
+            preview::update_building_preview, // Updates the preview and marks the grid cells
             ui::handle_category_button_clicks,
             ui::update_category_button_styles,
             ui::handle_model_button_clicks,
@@ -84,9 +84,9 @@ impl Plugin for WorldPlugin {
             ui::handle_placement_type_button_clicks,
             ui::update_placement_type_button_styles,
             people::move_people,
-        ).chain()); // chain() zajistí pořadí
+        ).chain()); // chain() keeps the order
 
-        // Placement systém musí běžet po UI systémech
+        // The placement system has to run after the UI systems
         app.add_systems(Update, placement::handle_building_placement.after(ui::handle_category_button_clicks));
     }
 }

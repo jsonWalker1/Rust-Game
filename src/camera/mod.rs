@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-// Moduly
+// Modules
 mod config;
 mod resources;
 mod bounds;
@@ -9,7 +9,7 @@ mod drag;
 mod rotation;
 mod zoom;
 
-// Re-exporty pro snadný přístup (pouze to, co je potřeba externě)
+// Re-exports, only what is needed outside
 pub use resources::*;
 pub use bounds::*;
 pub use movement::*;
@@ -25,7 +25,7 @@ impl Plugin for CameraPlugin {
            .init_resource::<CameraRotateState>()
            .add_systems(Startup, spawn_camera)
            .add_systems(Update, (
-               // Controllers - pohyb kamery
+               // Controllers: camera movement
                camera_edge_scroll,
                camera_wasd_movement,
                camera_drag,

@@ -1,11 +1,11 @@
 use bevy::prelude::*;
 use super::config::{MAP_SIZE, FLOOR_COLOR};
 
-// Komponenta pro označení terénu
+// Marks the terrain
 #[derive(Component)]
 pub struct Terrain;
 
-// Systém pro vytvoření podlahy/terénu
+// Creates the ground
 pub fn spawn_floor(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,

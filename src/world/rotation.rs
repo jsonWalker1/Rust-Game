@@ -5,25 +5,25 @@ use super::building_types::SelectedBuildingType;
 use crate::camera::CameraDragState;
 use crate::camera::CameraRotateState;
 
-// Systém pro rotaci modelu pomocí pravého tlačítka myši
+// Rotates the model with the right mouse button
 pub fn handle_building_rotation(
     mut mouse_button_events: EventReader<MouseButtonInput>,
     mut selected_type: ResMut<SelectedBuildingType>,
     drag_state: Res<CameraDragState>,
     rotate_state: Res<CameraRotateState>,
 ) {
-    // Ignoruj kliknutí, pokud se právě rotuje nebo táhne kamera
+    // Ignore clicks while the camera is being rotated or dragged
     if drag_state.is_dragging || rotate_state.is_rotating {
         return;
     }
     
     for event in mouse_button_events.read() {
-        // Rotace o 90 stupňů při kliknutí pravým tlačítkem
+        // Right click rotates by 90 degrees
         if event.button == MouseButton::Right && event.state == ButtonState::Pressed {
-            // Přidáme 90 stupňů (π/2 radiánů)
+            // Add 90 degrees (π/2 radians)
             selected_type.rotation += std::f32::consts::PI / 2.0;
             
-            // Normalizace na rozsah 0-2π
+            // Keep the value between 0 and 2π
             if selected_type.rotation >= 2.0 * std::f32::consts::PI {
                 selected_type.rotation -= 2.0 * std::f32::consts::PI;
             }
